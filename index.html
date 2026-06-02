@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PICK UP your product</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap');
+
+:root{
+  --bg:#ffffff;
+  --pink:#ff5ea8;
+  --pink-soft:#ffd3e8;
+  --pink-2:#ff8fc4;
+  --purple:#8a4dd6;
+  --purple-soft:#e9d8fb;
+  --purple-2:#b07be8;
+  --ink:#000000;
+  --kraft-1:#d9ac74;
+  --kraft-2:#bd8a4d;
+  --kraft-3:#9c6c34;
+  --kraft-dark:#3a2618;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  font-family:'Nunito','Trebuchet MS',sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:40px 18px 70px;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--pink-soft) 0, transparent 42%),
+    radial-gradient(circle at 88% 12%, var(--purple-soft) 0, transparent 40%),
+    radial-gradient(circle at 80% 90%, var(--pink-soft) 0, transparent 45%);
+}
+
+h1{
+  font-family:'Baloo 2','Trebuchet MS',sans-serif;
+  font-weight:800;
+  font-size:clamp(30px,7vw,56px);
+  letter-spacing:.5px;
+  text-align:center;
+  line-height:1.05;
+  margin-bottom:34px;
+  color:var(--ink);
+}
+h1 .p{color:var(--pink)}
+h1 .v{color:var(--purple)}
+
+.wrap{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center}
+
+/* ---------- GRID ---------- */
+#grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  width:100%;
+  transition:opacity .4s ease, transform .4s ease;
+}
+#grid.hide{opacity:0;transform:scale(.92);pointer-events:none;position:absolute}
+
+.card{
+  background:#fff;
+  border:3px solid var(--pink-soft);
+  border-radius:28px;
+  padding:18px 14px 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  box-shadow:0 14px 28px -16px rgba(138,77,214,.55);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, border-color .25s ease;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg, var(--pink-soft) 0%, transparent 55%);
+  opacity:0;transition:opacity .25s ease;
+}
+.card:nth-child(2n)::before{background:linear-gradient(135deg, var(--purple-soft) 0%, transparent 55%)}
+.card:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 26px 40px -16px rgba(255,94,168,.6);border-color:var(--pink)}
+.card:nth-child(2n):hover{border-color:var(--purple)}
+.card:hover::before{opacity:1}
+.card:active{transform:translateY(-2px) scale(.98)}
+
+.card .art{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.card .art svg{width:82%;height:82%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.14))}
+.card .label{
+  font-family:'Baloo 2',sans-serif;
+  font-weight:700;
+  font-size:clamp(18px,3.4vw,24px);
+  color:var(--ink);
+  position:relative;z-index:1;
+}
+
+/* ---------- STAGE ---------- */
+#stage{
+  width:100%;
+  max-width:420px;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .45s ease, transform .45s ease;
+}
+#stage.show{display:flex;opacity:1;transform:translateY(0)}
+
+.back{
+  align-self:flex-start;
+  width:46px;height:46px;border-radius:50%;
+  border:3px solid var(--purple-soft);
+  background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:6px;
+  box-shadow:0 8px 16px -8px rgba(138,77,214,.5);
+  transition:transform .2s ease,border-color .2s ease;
+}
+.back:hover{transform:translateX(-3px);border-color:var(--purple)}
+.back svg{width:22px;height:22px;stroke:var(--purple);fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+
+.topArea{
+  position:relative;
+  width:300px;
+  height:280px;
+  margin:8px auto 0;
+}
+
+#product{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(1);
+  width:210px;height:210px;
+  z-index:6;
+  filter:drop-shadow(0 16px 18px rgba(0,0,0,.18));
+  transition:transform .6s cubic-bezier(.34,1.56,.64,1), filter .5s ease;
+}
+#product svg{width:100%;height:100%}
+#product.pop{
+  transform:translate(-50%,-50%) scale(1.28);
+  filter:drop-shadow(0 24px 30px rgba(138,77,214,.4));
+}
+
+/* ---------- FORM ---------- */
+#form{
+  width:100%;max-width:340px;
+  display:flex;flex-direction:column;gap:16px;
+  margin-top:4px;
+  transition:opacity .3s ease, transform .3s ease, max-height .4s ease;
+}
+#form.gone{opacity:0;transform:translateY(10px);pointer-events:none;height:0;margin:0;overflow:hidden}
+
+.field input{
+  width:100%;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  font-size:17px;
+  color:var(--ink);
+  padding:16px 20px;
+  border:3px solid var(--pink-soft);
+  border-radius:18px;
+  background:#fff;
+  outline:none;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.field input::placeholder{color:#000;opacity:.4;font-weight:700}
+.field input:focus{border-color:var(--purple);box-shadow:0 0 0 4px var(--purple-soft)}
+.field:nth-child(2) input:focus{border-color:var(--pink);box-shadow:0 0 0 4px var(--pink-soft)}
+
+#applyBtn{
+  font-family:'Baloo 2',sans-serif;
+  font-weight:800;
+  font-size:22px;
+  letter-spacing:1.5px;
+  color:var(--ink);
+  padding:16px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--purple) 100%);
+  box-shadow:0 14px 26px -10px rgba(138,77,214,.7);
+  transition:transform .18s ease, box-shadow .18s ease, filter .2s ease;
+}
+#applyBtn:hover{transform:translateY(-3px);box-shadow:0 20px 30px -10px rgba(255,94,168,.75);filter:brightness(1.05)}
+#applyBtn:active{transform:translateY(0) scale(.97)}
+#applyBtn:disabled{filter:grayscale(.2) brightness(.96);cursor:default}
+
+.shake{animation:shake .4s}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.cf{position:absolute;left:0;top:0;will-change:transform,opacity}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1><span class="p">PICK UP</span> <span class="v">your</span> <span class="p">product</span></h1>
+
+  <div id="grid"></div>
+
+  <div id="stage">
+    <button class="back" id="backBtn" aria-label="back">
+      <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"/></svg>
+    </button>
+
+    <div class="topArea">
+      <div id="product"></div>
+      <div id="confetti"></div>
+    </div>
+
+    <div id="form">
+      <div class="field"><input id="fullName" type="text" placeholder="Full Name" autocomplete="off"></div>
+      <div class="field"><input id="number" type="text" placeholder="Number" autocomplete="off"></div>
+      <button id="applyBtn">APPLY</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============== PRODUCT SVGs (realistic-style) ============== */
+function cakeSVG(s){return `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <radialGradient id="plate_${s}" cx="50%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d2dd"/>
+  </radialGradient>
+  <linearGradient id="sponge_${s}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f2c889"/><stop offset="1" stop-color="#c4863f"/>
+  </linearGradient>
+  <linearGradient id="cream_${s}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6ec"/><stop offset="1" stop-color="#ffe6cf"/>
+  </linearGradient>
+  <linearGradient id="frost_${s}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd6ea"/><stop offset="1" stop-color="#ff6fb2"/>
+  </linearGradient>
+  <radialGradient id="dome_${s}" cx="40%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#fff0f8"/><stop offset="1" stop-color="#ff8cc4"/>
+  </radialGradient>
+  <radialGradient id="cherry_${s}" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#e22b4d"/><stop offset="1" stop-color="#9c0f2c"/>
+  </radialGradient>
+ </defs>
+ <ellipse cx="100" cy="170" rx="80" ry="13" fill="url(#plate_${s})"/>
+ <ellipse cx="100" cy="170" rx="80" ry="13" fill="none" stroke="#c9c7d2" stroke-width="2" opacity=".6"/>
+ <!-- sponge body -->
+ <path d="M42 118 q0 -6 6 -6 h104 q6 0 6 6 v34 q0 8 -8 8 h-100 q-8 0 -8 -8 z" fill="url(#sponge_${s})"/>
+ <!-- cream filling -->
+ <rect x="42" y="128" width="116" height="7" fill="url(#cream_${s})"/>
+ <rect x="42" y="146" width="116" height="6" fill="url(#cream_${s})" opacity=".8"/>
+ <!-- frosting band -->
+ <path d="M40 100 q0 -8 8 -8 h104 q8 0 8 8 v14 q0 7 -8 7 h-104 q-8 0 -8 -7 z" fill="url(#frost_${s})"/>
+ <!-- drips -->
+ <path d="M52 118 q-6 2 -5 12 q1 8 6 8 q5 0 6 -8 q1 -10 -7 -12 z" fill="url(#frost_${s})"/>
+ <path d="M86 120 q-5 2 -4 14 q1 9 5 9 q5 0 5 -9 q1 -12 -6 -14 z" fill="url(#frost_${s})"/>
+ <path d="M120 118 q-5 2 -4 12 q1 8 5 8 q4 0 5 -8 q1 -10 -6 -12 z" fill="url(#frost_${s})"/>
+ <path d="M150 119 q-5 2 -4 11 q1 7 5 7 q4 0 5 -7 q1 -9 -6 -11 z" fill="url(#frost_${s})"/>
+ <!-- top dome -->
+ <ellipse cx="100" cy="96" rx="62" ry="16" fill="url(#dome_${s})"/>
+ <path d="M58 92 q42 18 84 0 q-42 -22 -84 0 z" fill="#fff" opacity=".35"/>
+ <!-- sprinkles -->
+ <g>
+   <rect x="74" y="91" width="9" height="3.6" rx="1.8" fill="#8a4dd6" transform="rotate(24 78 92)"/>
+   <rect x="96" y="88" width="9" height="3.6" rx="1.8" fill="#ffffff" transform="rotate(-18 100 90)"/>
+   <rect x="118" y="91" width="9" height="3.6" rx="1.8" fill="#8a4dd6" transform="rotate(40 122 92)"/>
+   <rect x="86" y="98" width="9" height="3.6" rx="1.8" fill="#ff5ea8" transform="rotate(-30 90 99)"/>
+   <rect x="110" y="99" width="9" height="3.6" rx="1.8" fill="#ffffff" transform="rotate(15 114 100)"/>
+ </g>
+ <!-- cherry -->
+ <path d="M100 64 q10 -10 16 -4" stroke="#5a8c2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <circle cx="100" cy="78" r="13" fill="url(#cherry_${s})"/>
+ <ellipse cx="95" cy="73" rx="4" ry="3" fill="#fff" opacity=".7"/>
+</svg>`}
+
+function candySVG(s){
+  function bear(x,y,sc,grad,i){return `
+   <g transform="translate(${x} ${y}) scale(${sc})">
+     <ellipse cx="0" cy="34" rx="20" ry="6" fill="#000" opacity=".10"/>
+     <circle cx="-10" cy="-30" r="7" fill="url(#${grad})"/>
+     <circle cx="10" cy="-30" r="7" fill="url(#${grad})"/>
+     <circle cx="0" cy="-20" r="13" fill="url(#${grad})"/>
+     <rect x="-16" y="-10" width="32" height="38" rx="15" fill="url(#${grad})"/>
+     <circle cx="-22" cy="2" r="9" fill="url(#${grad})"/>
+     <circle cx="22" cy="2" r="9" fill="url(#${grad})"/>
+     <circle cx="-12" cy="28" r="10" fill="url(#${grad})"/>
+     <circle cx="12" cy="28" r="10" fill="url(#${grad})"/>
+     <ellipse cx="0" cy="8" rx="11" ry="13" fill="#fff" opacity=".22"/>
+     <circle cx="-5" cy="-22" r="2.2" fill="#3a1320"/>
+     <circle cx="5" cy="-22" r="2.2" fill="#3a1320"/>
+     <ellipse cx="0" cy="-15" rx="4" ry="3" fill="#fff" opacity=".4"/>
+     <ellipse cx="-11" cy="-33" rx="3" ry="2.2" fill="#fff" opacity=".55"/>
+   </g>`}
+  return `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <radialGradient id="cp_${s}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc6e2"/><stop offset=".55" stop-color="#ff5ea8"/><stop offset="1" stop-color="#c2236f"/></radialGradient>
+  <radialGradient id="cv_${s}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#d8b6f5"/><stop offset=".55" stop-color="#8a4dd6"/><stop offset="1" stop-color="#5a2a9c"/></radialGradient>
+  <radialGradient id="cm_${s}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb0d4"/><stop offset=".55" stop-color="#e23b86"/><stop offset="1" stop-color="#9c1356"/></radialGradient>
+  <radialGradient id="bean1_${s}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#ff6fae"/></radialGradient>
+  <radialGradient id="bean2_${s}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#e2cbf7"/><stop offset="1" stop-color="#9a5fe0"/></radialGradient>
+ </defs>
+ <!-- jelly beans -->
+ <g transform="rotate(-18 44 150)"><ellipse cx="44" cy="150" rx="20" ry="13" fill="url(#bean1_${s})"/><ellipse cx="38" cy="145" rx="6" ry="3.5" fill="#fff" opacity=".55"/></g>
+ <g transform="rotate(22 160 152)"><ellipse cx="160" cy="152" rx="20" ry="13" fill="url(#bean2_${s})"/><ellipse cx="154" cy="147" rx="6" ry="3.5" fill="#fff" opacity=".5"/></g>
+ <g transform="rotate(30 158 58)"><ellipse cx="158" cy="58" rx="17" ry="11" fill="url(#bean1_${s})"/><ellipse cx="153" cy="54" rx="5" ry="3" fill="#fff" opacity=".5"/></g>
+ ${bear(70,72,1.05,'cp_'+s,1)}
+ ${bear(132,96,0.98,'cv_'+s,2)}
+ ${bear(96,128,0.82,'cm_'+s,3)}
+</svg>`}
+
+function chocoSVG(s){
+  let sq='';
+  for(let r=0;r<4;r++){for(let c=0;c<3;c++){
+    const x=58+c*32, y=62+r*22;
+    sq+=`<g><rect x="${x}" y="${y}" width="28" height="18" rx="2.5" fill="url(#sqf_${s})"/>
+      <path d="M${x+2} ${y+2} h24 v3 h-24 z" fill="#7a4a25" opacity=".55"/>
+      <path d="M${x+2} ${y+13} h24 v3 h-24 z" fill="#2a1408" opacity=".55"/></g>`;
+  }}
+  return `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="barf_${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e4326"/><stop offset="1" stop-color="#3f2410"/></linearGradient>
+  <linearGradient id="sqf_${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5a3318"/></linearGradient>
+  <linearGradient id="gloss_${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+ </defs>
+ <ellipse cx="100" cy="166" rx="74" ry="11" fill="#000" opacity=".12"/>
+ <g transform="rotate(-6 100 110)">
+   <rect x="50" y="52" width="100" height="100" rx="8" fill="url(#barf_${s})"/>
+   ${sq}
+   <rect x="50" y="52" width="100" height="100" rx="8" fill="url(#gloss_${s})"/>
+ </g>
+ <!-- broken chunk -->
+ <g transform="rotate(16 60 162)">
+   <rect x="40" y="146" width="34" height="24" rx="3" fill="url(#sqf_${s})"/>
+   <path d="M42 148 h30 v4 h-30 z" fill="#8a5a33" opacity=".6"/>
+   <path d="M42 164 h30 v4 h-30 z" fill="#2a1408" opacity=".6"/>
+ </g>
+</svg>`}
+
+function cookieSVG(s){
+  function chips(cx,cy,rr){let o='';const pts=[[-14,-6],[8,-12],[16,6],[-6,12],[-2,-2],[12,-2],[-16,4]];
+    pts.forEach(p=>{o+=`<ellipse cx="${cx+p[0]*rr}" cy="${cy+p[1]*rr}" rx="${4.5}" ry="${3.6}" fill="#4a2a14" transform="rotate(${(p[0]+p[1])*4} ${cx+p[0]*rr} ${cy+p[1]*rr})"/>
+      <ellipse cx="${cx+p[0]*rr-1}" cy="${cy+p[1]*rr-1}" rx="1.6" ry="1.2" fill="#6e431f" opacity=".8"/>`});
+    return o;}
+  return `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <radialGradient id="ck_${s}" cx="42%" cy="36%" r="68%"><stop offset="0" stop-color="#f0c483"/><stop offset=".7" stop-color="#d59a4f"/><stop offset="1" stop-color="#a86c2e"/></radialGradient>
+  <radialGradient id="ck2_${s}" cx="42%" cy="36%" r="68%"><stop offset="0" stop-color="#edbd78"/><stop offset="1" stop-color="#b27734"/></radialGradient>
+ </defs>
+ <ellipse cx="100" cy="168" rx="76" ry="12" fill="#000" opacity=".12"/>
+ <!-- back cookie -->
+ <g transform="translate(126 92) rotate(14)">
+   <circle cx="0" cy="0" r="40" fill="url(#ck2_${s})" stroke="#a86c2e" stroke-width="2"/>
+   ${chips(0,0,0.9)}
+ </g>
+ <!-- front bottom cookie -->
+ <g transform="translate(78 120)">
+   <circle cx="0" cy="0" r="48" fill="url(#ck_${s})" stroke="#9c5f28" stroke-width="2.5"/>
+   <circle cx="0" cy="0" r="48" fill="none" stroke="#fff" stroke-width="2" opacity=".18"/>
+   ${chips(0,0,1.05)}
+   <ellipse cx="-16" cy="-18" rx="14" ry="9" fill="#fff" opacity=".14"/>
+ </g>
+ <!-- crumbs -->
+ <circle cx="40" cy="166" r="3.4" fill="#c08c4c"/>
+ <circle cx="150" cy="170" r="3" fill="#b27734"/>
+ <circle cx="132" cy="164" r="2.4" fill="#4a2a14"/>
+</svg>`}
+
+/* ============== DATA ============== */
+const PRODUCTS=[
+  {key:'cakes',label:'Cakes',svg:cakeSVG},
+  {key:'candies',label:'Candies',svg:candySVG},
+  {key:'chocolates',label:'Chocolates',svg:chocoSVG},
+  {key:'cookies',label:'Cookies',svg:cookieSVG},
+];
+
+/* ============== BUILD GRID ============== */
+const grid=document.getElementById('grid');
+PRODUCTS.forEach(p=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<div class="art">${p.svg('c_'+p.key)}</div><div class="label">${p.label}</div>`;
+  card.addEventListener('click',()=>select(p));
+  grid.appendChild(card);
+});
+
+/* ============== ELEMENTS ============== */
+const stage=document.getElementById('stage');
+const productEl=document.getElementById('product');
+const form=document.getElementById('form');
+const applyBtn=document.getElementById('applyBtn');
+const backBtn=document.getElementById('backBtn');
+const fullName=document.getElementById('fullName');
+const numberEl=document.getElementById('number');
+const confetti=document.getElementById('confetti');
+let busy=false;
+
+/* ============== SELECT ============== */
+function select(p){
+  productEl.innerHTML=p.svg('stage');
+  grid.classList.add('hide');
+  stage.classList.add('show');
+  resetState();
+}
+
+backBtn.addEventListener('click',()=>{
+  if(busy) return;
+  stage.classList.remove('show');
+  grid.classList.remove('hide');
+});
+
+function resetState(){
+  busy=false;
+  applyBtn.disabled=false;
+  form.classList.remove('gone');
+  productEl.classList.remove('pop');
+  confetti.innerHTML='';
+  fullName.value='';numberEl.value='';
+}
+
+/* ============== APPLY ============== */
+applyBtn.addEventListener('click',()=>{
+  if(busy) return;
+  if(!fullName.value.trim()||!numberEl.value.trim()){
+    [fullName,numberEl].forEach(el=>{
+      if(!el.value.trim()){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+    });
+    return;
+  }
+  busy=true;applyBtn.disabled=true;
+
+  // 1) hide form
+  form.classList.add('gone');
+
+  // 2) product comes to the foreground
+  setTimeout(()=>{productEl.classList.add('pop');},120);
+
+  // 3) lots of confetti pours down
+  setTimeout(()=>{celebrate();},360);
+});
+
+/* ============== CONFETTI RAIN ============== */
+const COLORS=['#ff5ea8','#8a4dd6','#ffb3d9','#b07be8','#ffffff','#ff8fc4','#e23b86'];
+function rainPiece(){
+  const W=window.innerWidth, H=window.innerHeight;
+  const el=document.createElement('div');
+  el.className='cf';
+  const w=7+Math.random()*8;
+  const h=Math.random()<.5?w:(12+Math.random()*16);
+  el.style.width=w+'px';el.style.height=h+'px';
+  el.style.background=COLORS[(Math.random()*COLORS.length)|0];
+  el.style.borderRadius=Math.random()<.4?'50%':'2px';
+  const startX=Math.random()*W;
+  el.style.left=startX+'px';
+  el.style.top='0px';
+  confetti.appendChild(el);
+  const drift=(Math.random()*2-1)*120;
+  const rot=Math.random()*900-450;
+  const dur=2200+Math.random()*1800;
+  const startY=-40-Math.random()*120;
+  el.animate([
+    {transform:`translate(0px,${startY}px) rotate(0deg)`,opacity:1},
+    {transform:`translate(${drift*.5}px,${H*0.5}px) rotate(${rot*.5}deg)`,opacity:1,offset:.6},
+    {transform:`translate(${drift}px,${H+60}px) rotate(${rot}deg)`,opacity:.9}
+  ],{duration:dur,easing:'cubic-bezier(.3,.5,.6,1)',fill:'forwards'});
+  setTimeout(()=>el.remove(),dur+80);
+}
+function celebrate(){
+  // initial heavy burst
+  for(let i=0;i<120;i++) rainPiece();
+  // keep pouring in waves
+  let waves=0;
+  const timer=setInterval(()=>{
+    for(let i=0;i<26;i++) rainPiece();
+    if(++waves>=10) clearInterval(timer);
+  },180);
+}
+
+</script>
+</body>
+</html>
